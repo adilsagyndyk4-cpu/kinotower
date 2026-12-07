@@ -1,0 +1,5 @@
+<?php
+namespace App\Providers;
+use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Route;
+class RouteServiceProvider extends ServiceProvider { public const HOME='/admin'; public function boot(): void { $this->routes(function(){Route::middleware('admin')->prefix('admin')->name('admin.')->group(base_path('routes/admin.php'));}); } }
