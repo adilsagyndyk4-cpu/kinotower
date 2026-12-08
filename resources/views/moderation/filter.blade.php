@@ -1,0 +1,1 @@
+<form class="toolbar" method="get"><select name="film"><option value="">Все фильмы</option>@foreach($films as $film)<option value="{{ $film->id }}" @selected(request('film')==$film->id)>{{ $film->name }}</option>@endforeach</select><button>Показать</button><a href="{{ url()->current() }}">Сбросить</a></form>
