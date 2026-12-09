@@ -1,13 +1,47 @@
 <?php
+
 namespace App\Http\Controllers;
+
+use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
-use Illuminate\Database\QueryException;
-class CategoryController extends Controller {
- public function index(){return view('catalog.index',['items'=>Category::orderBy('name')->paginate(15),'type'=>'category']);}
- public function create(){return view('catalog.form',['item'=>new Category,'type'=>'category']);}
- public function store(Request $r){Category::create($r->validate(['name'=>'required|string|max:150','parent_id'=>'nullable|exists:categories,id',]));return redirect()->route('admin.categories.index')->with('success','Запись добавлена');}
- public function edit(Category $category){return view('catalog.form',['item'=>$category,'type'=>'category']);}
- public function update(Request $r,Category $category){$category->update($r->validate(['name'=>'required|string|max:150','parent_id'=>'nullable|exists:categories,id',]));return redirect()->route('admin.categories.index')->with('success','Запись изменена');}
- public function destroy(Category $category){try{$category->delete();}catch(QueryException $e){return back()->withErrors(['delete'=>'Нельзя удалить страну, связанную с фильмами.']);}return back()->with('success','Запись удалена');}
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class CategoryController extends Controller
+{
+    public function index(): View
+    {
+        return view('catalog.index', ['items' => Category::orderBy('name')->paginate(15), 'type' => 'category']);
+    }
+
+    public function create(): View
+    {
+        return view('catalog.form', ['item' => new Category, 'type' => 'category']);
+    }
+
+    public function store(CategoryRequest $request): RedirectResponse
+    {
+        Category::create($request->validated());
+
+        return redirect()->route('admin.categories.index')->with('success', 'Запись добавлена');
+    }
+
+    public function edit(Category $category): View
+    {
+        return view('catalog.form', ['item' => $category, 'type' => 'category']);
+    }
+
+    public function update(CategoryRequest $request, Category $category): RedirectResponse
+    {
+        $category->update($request->validated());
+
+        return redirect()->route('admin.categories.index')->with('success', 'Запись изменена');
+    }
+
+    public function destroy(Category $category): RedirectResponse
+    {
+        $category->delete();
+
+        return back()->with('success', 'Запись удалена');
+    }
 }

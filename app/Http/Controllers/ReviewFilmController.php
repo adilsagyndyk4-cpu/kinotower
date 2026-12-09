@@ -1,5 +1,37 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Models\{Review,Film};
+
+use App\Models\Film;
+use App\Models\Review;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-class ReviewFilmController extends Controller {public function index(Request $r){$reviews=Review::with(['film','user'])->when($r->filled('film'),fn($q)=>$q->where('film_id',$r->film))->latest()->paginate(15)->withQueryString();return view('moderation.reviews',compact('reviews')+['films'=>Film::orderBy('name')->get()]);} public function approved(Review $review){$review->update(['is_approved'=>true]);return back()->with('success','Отзыв одобрен');} public function destroy(Review $review){$review->delete();return back()->with('success','Отзыв удалён');}}
+use Illuminate\View\View;
+
+class ReviewFilmController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $reviews = Review::with(['film', 'user'])
+            ->when($request->filled('film'), fn ($query) => $query->where('film_id', $request->film))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('moderation.reviews', compact('reviews') + ['films' => Film::orderBy('name')->get()]);
+    }
+
+    public function approved(Review $review): RedirectResponse
+    {
+        $review->update(['is_approved' => true]);
+
+        return back()->with('success', 'Отзыв одобрен');
+    }
+
+    public function destroy(Review $review): RedirectResponse
+    {
+        $review->delete();
+
+        return back()->with('success', 'Отзыв удалён');
+    }
+}
